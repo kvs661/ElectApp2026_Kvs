@@ -1,0 +1,1 @@
+{"name":"Student Election App","short_name":"ElectionApp","description":"Conduct student elections easily","start_url":"/","display":"standalone","background_color":"#ffffff","theme_color":"#4f46e5","lang":"en","scope":"/","icons":[{"src":"icon.svg","sizes":"192x192 512x512","type":"image/svg+xml","purpose":"any maskable"}]}

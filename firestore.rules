@@ -1,0 +1,74 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper Functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isElectionAdmin(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isValidCandidate(data) {
+      return data.name is string && data.name.size() > 0 && data.name.size() < 100 &&
+             data.symbol is string && data.symbol.size() > 0 && data.symbol.size() < 50 &&
+             (!('photoUrl' in data) || (data.photoUrl is string && data.photoUrl.size() < 100000)) &&
+             (!('bio' in data) || (data.bio is string && data.bio.size() < 1000));
+    }
+
+    function isValidVoter(data) {
+      return data.name is string && data.name.size() > 0 && data.name.size() < 100 &&
+             data.guardianName is string && data.guardianName.size() > 0 && data.guardianName.size() < 100 &&
+             data.age is number && data.age >= 0 && data.age < 150;
+    }
+
+    function isValidApp(data) {
+      return data.deviceName is string && data.deviceName.size() > 0 && data.deviceName.size() < 100;
+    }
+
+    function isValidSettings(data) {
+      return (!('emblemUrl' in data) || (data.emblemUrl is string && data.emblemUrl.size() < 100000));
+    }
+
+    match /users/{userId} {
+      allow read: if isAuthenticated() && request.auth.uid == userId;
+      allow write: if isAuthenticated() && request.auth.uid == userId;
+
+      match /candidates/{candidateId} {
+        allow read: if true;
+        allow create: if isAuthenticated() && isValidCandidate(request.resource.data);
+        allow delete: if isElectionAdmin(userId);
+        allow update: if isElectionAdmin(userId) ? isValidCandidate(request.resource.data) : (
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['votes']) &&
+          (
+            (request.resource.data.votes == resource.data.votes + 1) ||
+            (!('votes' in resource.data) && request.resource.data.votes == 1)
+          )
+        );
+      }
+
+      match /voters/{voterId} {
+        allow read: if true;
+        allow create: if isAuthenticated() && isValidVoter(request.resource.data);
+        allow delete: if isElectionAdmin(userId);
+        allow update: if isElectionAdmin(userId) ? isValidVoter(request.resource.data) : (
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['voted', 'votedFor']) &&
+          request.resource.data.voted == true &&
+          (!('voted' in resource.data) || resource.data.voted == false)
+        );
+      }
+
+      match /registered_apps/{appId} {
+        allow read: if true;
+        allow create: if true && isValidApp(request.resource.data);
+        allow delete: if isElectionAdmin(userId);
+      }
+
+      match /settings/{settingId} {
+        allow read: if true;
+        allow write: if isElectionAdmin(userId) && isValidSettings(request.resource.data);
+      }
+    }
+  }
+}

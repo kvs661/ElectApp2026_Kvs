@@ -1,0 +1,75 @@
+{
+  "entities": {
+    "Candidate": {
+      "title": "Candidate",
+      "description": "A candidate in the election",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Candidate name" },
+        "symbol": { "type": "string", "description": "Candidate symbol" },
+        "photoUrl": { "type": "string", "description": "Base64 encoded image or URL to candidate photo, max 100KB" },
+        "bio": { "type": "string", "description": "Brief candidate biography" },
+        "votes": { "type": "integer", "description": "Number of votes" }
+      },
+      "required": ["name", "symbol"]
+    },
+    "Voter": {
+      "title": "Voter",
+      "description": "A voter in the election",
+      "type": "object",
+      "properties": {
+        "serialNumber": { "type": "string", "description": "Serial number" },
+        "voterIdNumber": { "type": "string", "description": "Voter ID number" },
+        "name": { "type": "string", "description": "Voter name" },
+        "guardianName": { "type": "string", "description": "Guardian name" },
+        "guardianRelation": { "type": "string", "description": "Guardian relation" },
+        "age": { "type": "integer", "description": "Voter age" },
+        "houseNumber": { "type": "string", "description": "House number" },
+        "address": { "type": "string", "description": "Address" },
+        "gender": { "type": "string", "description": "Gender" },
+        "voted": { "type": "boolean", "description": "Whether the voter has voted" },
+        "votedFor": { "type": "string", "description": "ID of the candidate voted for" }
+      },
+      "required": ["name", "guardianName", "age"]
+    },
+    "RegisteredApp": {
+      "title": "RegisteredApp",
+      "description": "A registered device or instance",
+      "type": "object",
+      "properties": {
+        "deviceName": { "type": "string", "description": "Device name" },
+        "registeredAt": { "type": "string", "format": "date-time", "description": "Registration timestamp" },
+        "userAgent": { "type": "string", "description": "User agent" }
+      },
+      "required": ["deviceName"]
+    },
+    "Settings": {
+      "title": "Settings",
+      "description": "Global configuration",
+      "type": "object",
+      "properties": {
+        "isOpen": { "type": "boolean", "description": "Whether the election is open" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "emblemUrl": { "type": "string", "description": "Base64 encoded image or URL to the election emblem, max 100KB" }
+      }
+    }
+  },
+  "firestore": {
+    "/users/{userId}/candidates/{candidateId}": {
+      "schema": "Candidate",
+      "description": "Collection of candidates for a specific user"
+    },
+    "/users/{userId}/voters/{voterId}": {
+      "schema": "Voter",
+      "description": "Collection of voters for a specific user"
+    },
+    "/users/{userId}/registered_apps/{appId}": {
+      "schema": "RegisteredApp",
+      "description": "Collection of registered devices for a specific user"
+    },
+    "/users/{userId}/settings/{settingId}": {
+      "schema": "Settings",
+      "description": "Global settings for a specific user"
+    }
+  }
+}

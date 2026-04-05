@@ -1,0 +1,5 @@
+{
+  "name": "ElectApp_Kvs2026",
+  "description": "An app to conduct elections to teach students, with candidate and voter management, voting process, and dashboard.",
+  "requestFramePermissions": ["camera"]
+}
